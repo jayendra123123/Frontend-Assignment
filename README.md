@@ -1,70 +1,48 @@
-# All Work — Production Studio Triage Redesign
+# All work
 
-A redesign of the **All work** screen (50 jobs across 5 clients and 7 team members) built with zero-build HTML, CSS, and ES Modules. Designed so a producer or studio lead opening the page at **10:00 AM** can answer the three critical morning questions in **under 5 seconds** on both laptop and phone, in light and dark themes.
+Redesign of the **All work** screen (`50` jobs across `5` clients and `7` team members) using plain HTML, CSS, and ES modules.
 
----
+In the starter screen, `blocked` used the same orange diamond style as `in_progress`, overdue items only turned the far-right date red, `people-and-clients.json` wasn't loaded, and all 50 rows sat in one flat ID-sorted table.
 
-## 1. The 3 Questions at 10:00 AM (Answered in < 5 Seconds)
+## The 3 questions at 10 am
 
-1. **What needs my attention right now — what is late, blocked, or due today?**
-   - **How it's answered:** The top **Triage KPI Strip** surfaces exact counts for **Needs action now** (overdue + blocked) and **Due today** as one-click filters. Below it, the default **By Urgency** grouping pins **Needs attention** (`WRD-128` blocked + 4d overdue first) and **Due today** at the top with day-delta labels (`4d overdue`, `Due today`) and distinct crimson `Blocked` badges—replacing the starter table where `blocked` shared the exact same orange icon as `in_progress`.
+1. **What needs attention right now (late, blocked, or due today)?**
+   The top summary strip shows exact counts for **Needs action now** (overdue + blocked) and **Due today** as clickable filters. Below it, **Needs attention** and **Due today** are pinned at the top with day-delta labels (`4d overdue`, `Due today`) and a distinct crimson `Blocked` badge.
 
-2. **Who is stalling or overloaded (client bottlenecks vs. internal team)?**
-   - **How it's answered:** A dedicated **Waiting on client** KPI card calls out how many `client_review` jobs are overdue for follow-up. The sidebar enriches `data/people-and-clients.json` with live **attention badges** (blocked/overdue count per client and per person), and a single click switches grouping to **Client** or **Owner** so bottlenecks stand out immediately.
+2. **Who is stalling or overloaded (clients vs. team)?**
+   The **Waiting on client** card calls out overdue `client_review` items. The sidebar enriches `data/people-and-clients.json` with active and urgent counts per client and per person, and the **Group** selector switches to `Client` or `Owner` views in one click.
 
-3. **What is the overall workload pulse — what's moving vs. already done?**
-   - **How it's answered:** The **Active workload** KPI card displays active vs. completed progress (`% done`), while the **Completed** section is collapsed by default at the bottom—removing finished noise without dropping any data.
+3. **What's actively moving vs. already done?**
+   **Active workload** shows active vs. completed progress, while **Completed** jobs are collapsed at the bottom by default so finished work stops cluttering the morning scan.
 
----
+## What I changed and why
 
-## 2. What Was Removed, Grouped, Hidden, and Reordered (and Why)
+- **Removed:** Dead placeholder sidebar links (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`) were replaced with working triage views, client filters, and team filters. Repeated `normal` priority text in rows was replaced with `—` so `Urgent` and `High` stand out.
+- **Grouped:** Jobs are grouped by urgency (`Needs attention`, `Due today`, `Upcoming & active`, `Completed`), with options to regroup by `Client`, `Owner`, `Status`, or `Flat list`. `Client` and `Brand` are paired into one stacked cell to keep the table readable without dropping either field.
+- **Hidden behind a click:** Completed items stay collapsed under `Completed` until expanded or filtered. Full owner names/roles, exact due dates, and quick filter shortcuts live in a click-to-open detail drawer (slide-over on laptop, bottom sheet on phone).
+- **Reordered:** Default sorting puts `Blocked + Overdue` first, followed by days overdue descending, `Blocked`, `Due today`, and upcoming deadlines chronologically.
 
-| Action | Change | Why |
-|---|---|---|
-| **Removed** | Dead placeholder sidebar links (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`) | Replaced dead `#` anchors with working **Triage views**, **Clients** filters, and **Team** filters backed by live counts. |
-| **Removed** | Noisy `normal` priority text in every row | Showing `—` for normal priority makes **Urgent** and **High** items immediately scannable. |
-| **Grouped** | Rows grouped into **Needs attention → Due today → Upcoming & active → Completed** | Stops late and blocked work from hiding in an ID-sorted 50-row table; switchable to **Client**, **Owner**, **Status**, or **Flat list**. |
-| **Grouped** | `Client` + `Brand` paired into one stacked cell | Keeps both fields visible while cutting horizontal column clutter from 9 columns to 6 on desktop and crisp cards on phone. |
-| **Hidden behind a click** | **Completed (`Done`)** bucket collapsed by default | Eliminates ~18% visual clutter during morning triage while keeping completed jobs one click (or status filter) away. |
-| **Hidden behind a click** | **Job Detail Drawer** (slide-over on desktop, bottom sheet on phone) | Reveals full owner names & roles from `people-and-clients.json`, exact ISO due dates, and 1-click client/owner/type filters without crowding rows. |
-| **Reordered** | Default sort puts `Blocked + Overdue` → `Overdue (days late desc)` → `Blocked` → `Due Today` → `Upcoming` | Answers "What do I do first?" at the very top of the viewport without scrolling or manual sorting. |
+## States, themes, and responsive layout
 
----
+- **Three states:** Switch between **Normal (50)**, **Empty (0)**, and **5x (250)** from the top-right `Data` toggle (or `?state=empty` / `?state=overloaded`). The 5x state caps each group at 25 visible rows with a `Show all` button and a back-to-top control.
+- **Themes:** Supports light and dark themes (`prefers-color-scheme` on load, manual toggle saved in `localStorage`).
+- **Phone & laptop:** On screens under `768px`, the sidebar turns into a slide-out menu, the summary cards stack 2×2, and rows switch to compact cards with no horizontal scroll.
 
-## 3. Built Features & States
-
-- **Real data + composable filters:** Reads both `data/work-items.json` and `data/people-and-clients.json`. Filter by search (`/` shortcut), quick triage views, status, client, owner (initials or full name), priority, and work type, or change grouping and sorting on the fly.
-- **Three required states (top segmented switcher or `?state=`):**
-  - **Normal (`50`)**: Real studio dataset from `data/work-items.json`.
-  - **Empty (`0`)**: Clean zero-data empty state (distinct from the "No matching jobs" filtered empty state).
-  - **5x Overloaded (`250`)**: Deterministic 5x expansion (`WRD-101`–`WRD-350`) with collapsible groups, per-group 25-row progressive caps (`Show all`), and a floating `↑ Top` button.
-- **Light & Dark themes:** Warm editorial paper light theme and charcoal-espresso dark theme with `prefers-color-scheme` detection, `localStorage` persistence, and zero-flash startup.
-- **Laptop & Phone responsive:** Desktop sidebar + 6-column grid transitions smoothly to a slide-over nav drawer, 2×2 triage KPI grid, collapsible filter panel, and zero-horizontal-scroll mobile cards below `768px`.
-
----
-
-## 4. Run Locally & Verify
-
-No build step or package install required:
+## Run locally
 
 ```bash
-python3 -m http.server 8000
+python -m http.server 8000
 # or: npx serve .
 ```
 
-Then open `http://localhost:8000` (or test states directly via `?state=empty` and `?state=overloaded`).
+Open `http://localhost:8000`.
 
-Run unit tests for urgency scoring, 5x dataset generation, and filtering (Node 20+):
+Run the unit tests (Node 20+):
 
 ```bash
 node --test tests/data.test.mjs
 ```
 
----
+## AI usage note
 
-## 5. Note on AI Tool Usage
-
-AI assistance (Antigravity / Gemini) was used during this assignment to:
-- Analyze `data/work-items.json` and `styles.css` to identify why `blocked` and overdue items were visually lost in the starter screen.
-- Structure the modular vanilla ES architecture (`src/data.js`, `src/state.js`, `src/render.js`), light/dark theme CSS tokens, responsive card layout, and unit tests (`tests/data.test.mjs`).
-- Verify behavior across desktop and mobile viewports in both themes and all three dataset states. All design decisions, triage hierarchy, and final code were reviewed and tested directly.
+I used an AI coding assistant to help inspect the starter data breakdown, draft the responsive CSS/dark theme tokens, build the 5x dataset generator, and write the unit tests in `tests/data.test.mjs`. I chose the 3 morning questions, the urgency grouping and drawer layout, and verified the behavior across desktop and mobile viewports myself.
