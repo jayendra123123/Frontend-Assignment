@@ -7,7 +7,7 @@ import {
   groupItems,
   loadWorkspaceData,
   sortItems,
-} from "./data.js";
+} from "./src/data.js";
 import {
   renderDatasetControls,
   renderDetailDrawer,
@@ -18,8 +18,8 @@ import {
   renderTriageStrip,
   renderWorkBoard,
   syncFilterControls,
-} from "./render.js";
-import { createStore } from "./state.js";
+} from "./src/render.js";
+import { createStore } from "./src/state.js";
 
 const store = createStore();
 

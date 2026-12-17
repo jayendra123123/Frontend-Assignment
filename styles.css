@@ -108,6 +108,7 @@ body {
   color: var(--ink);
   font: 13.5px/1.45 var(--sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 button,
@@ -1361,13 +1362,17 @@ h1 {
     bottom: 0;
     z-index: 45;
     transform: translateX(-105%);
-    transition: transform 0.2s ease;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s ease, visibility 0.2s ease;
     width: 272px;
     box-shadow: var(--shadow-lg);
   }
 
   .sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .main {
